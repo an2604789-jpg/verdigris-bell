@@ -4,12 +4,12 @@
 
 export const CANVAS = { width: 1280, height: 800 };
 
-// Layout bands, top to bottom: title bar, painted stage, dialogue box over the flooded
-// foreground, and the satchel that is always visible while playing. The dialogue box starts
-// below GROUND_Y, so no boot and no hotspot is ever hidden behind it.
-export const TOPBAR = { x: 0, y: 0, w: 1280, h: 56 };
-export const DIALOGUE = { x: 40, y: 486, w: 836, h: 196 };
-export const INVENTORY = { x: 0, y: 696, w: 1280, h: 104 };
+// Layout bands, top to bottom: a slim title bar, the painted stage (1280x696 of it), the dialogue
+// card over the flooded foreground, and a slim satchel tray. The card is bottom-anchored just
+// above the tray, so it never reaches a boot at GROUND_Y or a hotspot above the waterline.
+export const TOPBAR = { x: 0, y: 0, w: 1280, h: 44 };
+export const DIALOGUE = { x: 28, y: 512, w: 800, h: 204 };
+export const INVENTORY = { x: 0, y: 726, w: 1280, h: 74 };
 
 // The stage is a side-on terrace: characters stand with their feet on GROUND_Y, the flagstones
 // run up to FLOOR_TOP, and the flood water lies in front of them.
@@ -29,7 +29,7 @@ export const PALETTE = {
 };
 
 export const SPEED = { walk: 560, snap: 2800, arrive: 5 };
-export const TIMING = { toastSeconds: 3.8, maxDelta: 0.05 };
+export const TIMING = { toastSeconds: 3.8, maxDelta: 0.05, peekSeconds: 2.5 };
 export const SLOTS = 6;
 
 export const SCENE_TITLES = {

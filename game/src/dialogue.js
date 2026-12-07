@@ -55,8 +55,8 @@ const ivoChoices = (run) => {
   if (hasItem(run, 'brassLoupe')) list.push({ label: '“I found something of Mara’s.”', next: 'loupe' });
   if (hasFlag(run, 'rangCrackedBell') && !hasFlag(run, 'gateKeyGiven')) list.push({ label: '“I rang the cracked resonator.”', next: 'key' });
   if (hasFlag(run, 'gateUnlocked')) list.push({ label: '“The gate wheel is free.”', next: 'gateFree' });
-  list.push({ label: '“Later, Brother.”', next: null });
-  return list;
+  // never more than six, and the way out is always the last word on the list
+  return [...list.slice(0, 5), { label: '“Later, Brother.”', next: null }];
 };
 
 export const TREES = {
@@ -66,7 +66,7 @@ export const TREES = {
         if (!hasFlag(run, 'metIvo')) {
           return hasFlag(run, 'readLedgerBeforeAsking')
             ? 'You went to Hesper’s ledger before you came to me, and that saves us the ten minutes we have not got. The spring tide rises in twenty, Corin, and the gate wheel is seized with salt.'
-            : 'The spring tide rises in twenty minutes, Corin — and the gate wheel is seized with salt.';
+            : 'The spring tide rises in twenty minutes, Corin — and the gate wheel is seized with salt. Hesper kept the ledger under the arch, if you would rather read than listen.';
         }
         if (hasFlag(run, 'rangCrackedBell') && !hasFlag(run, 'gateKeyGiven')) return 'You have the note in your ear already, I can see it. Ask me the question and I will stop being mysterious.';
         return 'The tide has not waited for us, Corin. It never does, but tonight it is rude about it.';
@@ -79,8 +79,11 @@ export const TREES = {
       text: say('Salt has fused the trunnions to their beds. Brine is the only thing that eats salt — take my vial, stand it on the rust a moment, and the iron will remember it was once a wheel.'),
       act: (game, run) => {
         game.sfx('page');
+        const next = withClue(run, 'brine', 'Brother Ivo: salt-brine eats salt. The gate wheel turns once brine has stood on its trunnions.');
+        // the vial changes hands once; coming back to this node only repeats the advice
+        if (hasItem(run, 'saltVial')) return next;
         game.toast('Brother Ivo gives you the Salt-Brine Vial.');
-        return withClue(withItem(run, 'saltVial'), 'brine', 'Brother Ivo: salt-brine eats salt. The gate wheel turns once brine has stood on its trunnions.');
+        return withItem(next, 'saltVial');
       },
       choices: () => [
         { label: '“And then it will turn?”', next: 'wheelAfter' },
@@ -162,12 +165,6 @@ export const TREES = {
       text: say('That is Mara’s loupe — K. M. under the rim, and silt in the hinge where it lay in the drain. Give it back before you ask her for anything. She will remember that longer than she remembers the tide.'),
       act: (game, run) => withClue(run, 'loupeOwner', 'Ivo: the brass loupe is Mara’s, initialled K. M. Return it before asking for the fork.'),
       choices: () => [{ label: '“I will.”', next: null }],
-    },
-
-    cover: {
-      text: say('The spring tide rises in twenty minutes, Corin — and the gate wheel is seized with salt.'),
-      memory: (run) => (hasFlag(run, 'readLedgerBeforeAsking') ? 'Read the Ledger First' : null),
-      choices: ivoChoices,
     },
   },
 
@@ -253,13 +250,11 @@ export const TREES = {
       ],
     },
 
+    // Advice only: the fork is quenched in the trough or in the vial, never by talk.
     quench: {
-      text: say('The trough. Cold brine, no ceremony, all the way under. A fork that goes in hot comes out honest, and a bell can hear the difference.'),
-      act: (game, run) => {
-        game.sfx('salt');
-        return withClue(withFlag(run, 'temperedFork'), 'quench', 'A quenched fork holds a true pitch; a warm one wavers.');
-      },
-      choices: () => [{ label: '“Then it is honest.”', next: null }],
+      text: say('The trough. Cold brine, no ceremony, all the way under. A fork that goes in hot comes out honest, and a bell can hear the difference. Go and do it — I will not do it for you.'),
+      act: (game, run) => withClue(run, 'quenchHint', 'Mara: a hot fork lies. Quench it under the brine trough before it is struck.'),
+      choices: () => [{ label: '“Then I will quench it.”', next: null }],
     },
 
     great: {
@@ -300,9 +295,11 @@ export const TREES = {
         return 'The chart’s ink is coarse and the dial’s graduations finer than my eyes, and I gave the loupe back to the woman who cut her initials in it.';
       }),
       memory: (run) => (remembers(run, 'mara', 'Returned Loupe') ? 'Returned Loupe' : null),
-      choices: () => [
-        { label: '“Brace the rubbing on the dial.”', next: 'rubbing' },
-        { label: '“Take the star-glass from its cradle.”', next: 'prism' },
+      // every line here does the thing it says: the close-up stages the hands, the hints only point
+      choices: (run) => [
+        { label: '“Open the dial and set it by hand.”', next: null, act: (game, r) => (game.openPuzzle ? game.openPuzzle(r) : r) },
+        { label: '“Brace the rubbing on the dial.”', next: 'rubbing', act: (game, r) => (hasItem(r, 'tideRubbing') && game.openPuzzle ? game.openPuzzle(r, { rubbing: true }) : r) },
+        { label: '“Take the star-glass from its cradle.”', next: 'prism', act: (game, r) => (game.takePrism ? game.takePrism(r) : r) },
         { label: '“The beacon first. Then the iron.”', next: null },
       ],
     },

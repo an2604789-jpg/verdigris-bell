@@ -10,6 +10,7 @@ export function createRun(seed = 7) {
     player: { x: 700, y: 442, facing: 1, walking: false, tx: 700, ty: 442 },
     inventory: [],
     selected: null,
+    combineMode: false, // the next satchel click pairs with the held item instead of switching
     flags: {},
     memory: { ivo: [], mara: [] },
     clues: [],
@@ -19,6 +20,8 @@ export function createRun(seed = 7) {
     journalOpen: false,
     hintOpen: false,
     inspectItem: null,
+    hotspotPeekUntil: 0, // Space/Tab shimmers every hotspot until this time
+    puzzle: null, // the Brass Astrolabe close-up while it is open
     muted: false,
     titleOpen: true,
     finale: null,
@@ -33,6 +36,7 @@ const copyRun = (run) => ({
   inventory: [...run.inventory],
   clues: [...run.clues],
   visited: { ...run.visited },
+  puzzle: run.puzzle ? { ...run.puzzle } : null,
 });
 
 export const hasFlag = (run, flag) => run.flags[flag] === true;
@@ -71,14 +75,23 @@ export function withoutItem(run, id) {
 export function selectItem(run, id) {
   const next = copyRun(run);
   next.selected = next.selected === id ? null : id;
+  next.combineMode = false;
   next.inspectItem = null;
   return next;
 }
 
+/** Arm the explicit combine mode: only now does a second satchel click try a pairing. */
+export function armCombine(run, on = true) {
+  const next = copyRun(run);
+  next.combineMode = on === true;
+  return next;
+}
+
 export function clearSelection(run) {
-  if (run.selected === null) return run;
+  if (run.selected === null && !run.combineMode) return run;
   const next = copyRun(run);
   next.selected = null;
+  next.combineMode = false;
   return next;
 }
 
