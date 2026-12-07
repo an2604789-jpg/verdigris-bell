@@ -1,0 +1,60 @@
+/* style.css — the page is only a frame for the canvas: a dark letterbox, a brass hairline, and a
+   16:10 stage that always fits the window without ever stretching. Every pixel the player reads
+   is painted by game/src/ui-hud.js, so there is no other styling to keep in step. */
+
+:root {
+  --ink: #050d13;
+  --ink-deep: #02070a;
+  --brass: #e8c579;
+  --verdigris: #4c9b8b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(120% 100% at 50% 0%, #0b1f29 0%, #050d13 55%, #02070a 100%);
+  color: #ecdcbe;
+  font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#frame {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#stage {
+  display: block;
+  width: min(100vw, 160vh);
+  height: auto;
+  aspect-ratio: 16 / 10;
+  background: var(--ink-deep);
+  cursor: none;
+  touch-action: none;
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px rgba(232, 197, 121, 0.16),
+    0 0 40px rgba(0, 0, 0, 0.75),
+    0 18px 60px rgba(0, 0, 0, 0.65);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#hintline {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

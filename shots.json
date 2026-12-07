@@ -1,0 +1,6 @@
+[
+  { "name": "1-courtyard.jpg", "query": "?shot=courtyard&seed=7", "viewport": { "width": 1280, "height": 800 } },
+  { "name": "2-foundry.jpg", "query": "?shot=foundry&seed=7", "viewport": { "width": 1280, "height": 800 } },
+  { "name": "3-observatory.jpg", "query": "?shot=observatory&seed=7", "viewport": { "width": 1280, "height": 800 } },
+  { "name": "4-finale.jpg", "query": "?shot=finale&seed=7", "viewport": { "width": 1280, "height": 800 } }
+]
